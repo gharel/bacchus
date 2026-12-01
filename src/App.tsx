@@ -310,9 +310,9 @@ export default function AlcoholCalculator() {
 
 							<div className="ui-field">
 								<h3 className="ui-label m-0">Préréglages rapides</h3>
-								<div className="flex flex-wrap gap-2">
+								<div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
 									{PRESETS.map((p) => (
-										<button key={p.label} type="button" className="ui-btn ui-btn--outline ui-btn--sm" onClick={() => addDrink(p.drink)}>
+										<button key={p.label} type="button" className="ui-btn ui-btn--outline ui-btn--sm justify-start" onClick={() => addDrink(p.drink)}>
 											<Icon name={p.icon} />
 											{p.label}
 										</button>
