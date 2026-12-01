@@ -182,12 +182,12 @@ function useTheme() {
 }
 
 const PRESETS: { icon: IconName; label: string; drink: Partial<Drink> }[] = [
-	{ icon: "beer", label: "Bière 25 cL", drink: { label: "Bière 25 cL (5 %)", volumeMl: 250, abv: 5 } },
-	{ icon: "beer", label: "Bière 33 cL", drink: { label: "Bière 33 cL (5 %)", volumeMl: 330, abv: 5 } },
-	{ icon: "beer", label: "Bière 50 cL", drink: { label: "Bière 50 cL (5 %)", volumeMl: 500, abv: 5 } },
-	{ icon: "wine", label: "Verre de vin", drink: { label: "Vin 12 cL (12 %)", volumeMl: 120, abv: 12 } },
-	{ icon: "glass", label: "Shot 4 cL", drink: { label: "Shot 4 cL (40 %)", volumeMl: 40, abv: 40 } },
-	{ icon: "martini", label: "Cocktail", drink: { label: "Cocktail 20 cL (10 %)", volumeMl: 200, abv: 10 } },
+	{ icon: "beer", label: "Bière 25 cL", drink: { label: "Bière 25 cL (5 %)", volumeMl: 250, abv: 5 } },
+	{ icon: "beer", label: "Bière 33 cL", drink: { label: "Bière 33 cL (5 %)", volumeMl: 330, abv: 5 } },
+	{ icon: "beer", label: "Bière 50 cL", drink: { label: "Bière 50 cL (5 %)", volumeMl: 500, abv: 5 } },
+	{ icon: "wine", label: "Verre de vin", drink: { label: "Vin 12 cL (12 %)", volumeMl: 120, abv: 12 } },
+	{ icon: "glass", label: "Shot 4 cL", drink: { label: "Shot 4 cL (40 %)", volumeMl: 40, abv: 40 } },
+	{ icon: "martini", label: "Cocktail", drink: { label: "Cocktail 20 cL (10 %)", volumeMl: 200, abv: 10 } },
 ];
 
 export default function AlcoholCalculator() {
@@ -195,7 +195,7 @@ export default function AlcoholCalculator() {
 	const [sex, setSex] = useState<Sex>("male");
 	const [weight, setWeight] = useState<number | null>(75); // kg, null si hors bornes
 	const [hoursSinceStart, setHoursSinceStart] = useState<number>(0); // h depuis la première boisson
-	const [drinks, setDrinks] = useState<Drink[]>([{ id: uid(), label: "Bière 50 cL (5 %)", volumeMl: 500, abv: 5 }]);
+	const [drinks, setDrinks] = useState<Drink[]>([{ id: uid(), label: "Bière 50 cL (5 %)", volumeMl: 500, abv: 5 }]);
 
 	const r = sex === "male" ? R_MALE : R_FEMALE;
 
