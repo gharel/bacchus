@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { BETA, ETHANOL_DENSITY, LEGAL_LIMIT, R_FEMALE, R_MALE, WEIGHT_MAX, WEIGHT_MIN } from "./constants";
+import { ABV_MAX, BETA, ETHANOL_DENSITY, HOURS_MAX, LEGAL_LIMIT, R_FEMALE, R_MALE, VOLUME_MAX_CL, WEIGHT_MAX, WEIGHT_MIN } from "./constants";
 import type { Drink, Sex } from "./types";
 
 // Utilitaires
 const NBSP = " ";
 const fmt = (n: number, d = 2) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
+// Durée en heures et minutes, jamais négative, heures avec le séparateur de milliers français (1 234 h 05)
 const fmtHM = (n: number) => {
-	const totalMinutes = Math.round(n * 60); // convertit en minutes
+	const totalMinutes = Math.max(0, Math.round(n * 60)); // convertit en minutes
 	const h = Math.floor(totalMinutes / 60);
 	const m = totalMinutes % 60;
-	return `${h}${NBSP}h${NBSP}${m.toString().padStart(2, "0")}`;
+	return `${fmt(h, 0)}${NBSP}h${NBSP}${m.toString().padStart(2, "0")}`;
 };
 const uid = () => self.crypto.randomUUID();
 
@@ -299,12 +300,7 @@ export default function AlcoholCalculator() {
 
 						<ChampNombre id="weight-input" label="Poids (kg)" initial={75} min={WEIGHT_MIN} max={WEIGHT_MAX} strict messageErreur={poidsAttendu} onValeur={setWeight} />
 
-						<div className="ui-field">
-							<label htmlFor="hours-input" className="ui-label">
-								Heures écoulées depuis la 1ʳᵉ boisson
-							</label>
-							<input id="hours-input" className="ui-input" type="number" inputMode="decimal" min={0} step={0.5} value={hoursSinceStart} onChange={(e) => setHoursSinceStart(e.target.valueAsNumber || 0)} />
-						</div>
+						<ChampNombre id="hours-input" label="Heures écoulées depuis la 1ʳᵉ boisson" initial={0} min={0} max={HOURS_MAX} onValeur={(n) => setHoursSinceStart(n ?? 0)} />
 
 						<div className="ui-field">
 							<h3 className="ui-label m-0">Préréglages rapides</h3>
@@ -340,18 +336,8 @@ export default function AlcoholCalculator() {
 									</label>
 									<input id={`label-${d.id}`} className="ui-input" type="text" value={d.label} onChange={(e) => updateDrink(d.id, { label: e.target.value })} />
 								</div>
-								<div className="ui-field">
-									<label htmlFor={`vol-${d.id}`} className="ui-label">
-										Volume (cL)
-									</label>
-									<input id={`vol-${d.id}`} className="ui-input" type="number" inputMode="decimal" min={1} value={d.volumeMl / 10} onChange={(e) => updateDrink(d.id, { volumeMl: (e.target.valueAsNumber || 0) * 10 })} />
-								</div>
-								<div className="ui-field">
-									<label htmlFor={`abv-${d.id}`} className="ui-label">
-										Alcool (% vol)
-									</label>
-									<input id={`abv-${d.id}`} className="ui-input" type="number" inputMode="decimal" min={0} max={100} value={d.abv} onChange={(e) => updateDrink(d.id, { abv: e.target.valueAsNumber || 0 })} />
-								</div>
+								<ChampNombre id={`vol-${d.id}`} label="Volume (cL)" initial={d.volumeMl / 10} min={0} max={VOLUME_MAX_CL} onValeur={(n) => updateDrink(d.id, { volumeMl: (n ?? 0) * 10 })} />
+								<ChampNombre id={`abv-${d.id}`} label={`Alcool (%${NBSP}vol)`} initial={d.abv} min={0} max={ABV_MAX} onValeur={(n) => updateDrink(d.id, { abv: n ?? 0 })} />
 								<div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end">
 									<span className="ui-note whitespace-nowrap">≈ {fmt(d.volumeMl * (d.abv / 100) * ETHANOL_DENSITY, 1)}{NBSP}g</span>
 									<button type="button" onClick={() => removeDrink(d.id)} aria-label={`Supprimer ${d.label}`} title="Supprimer" className="ui-btn ui-btn--destructive ui-btn--icon">
