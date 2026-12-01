@@ -422,7 +422,7 @@ export default function AlcoholCalculator() {
 				<div className="ui-alert ui-alert--destructive" role="note">
 					<Icon name="alert" />
 					<p className="ui-alert__title">Ne conduisez pas si vous avez bu.</p>
-					<p className="ui-alert__description">
+					<p className="ui-alert__description text-muted-foreground">
 						Outil informatif qui ne remplace pas un éthylotest. Les calculs sont des estimations et peuvent varier selon de nombreux facteurs (absorption, métabolisme, médicaments).
 					</p>
 				</div>
