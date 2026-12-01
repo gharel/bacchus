@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Bacchus : taux d’alcoolémie",
+  "short_name": "Bacchus",
+  "description": "Estimer son taux d’alcoolémie et l’heure à laquelle il repasse sous le seuil légal. Tout reste sur votre appareil.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["health", "lifestyle"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
