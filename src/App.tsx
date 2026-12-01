@@ -426,7 +426,7 @@ export default function AlcoholCalculator() {
 						Outil informatif qui ne remplace pas un éthylotest. Les calculs sont des estimations et peuvent varier selon de nombreux facteurs (absorption, métabolisme, médicaments).
 					</p>
 				</div>
-				<p className="ui-note">Calcul fait dans votre navigateur : rien n’est enregistré.</p>
+				<p className="ui-note">Calcul fait sur cet appareil{NBSP}: vos saisies ne sont pas enregistrées.</p>
 			</footer>
 		</div>
 	);
