@@ -283,135 +283,137 @@ export default function AlcoholCalculator() {
 				</div>
 			</header>
 
-			<div className="mt-2 grid gap-6 md:grid-cols-3">
-				<section className="ui-card md:col-span-1" aria-labelledby="titre-parametres">
-					<h2 id="titre-parametres" className="ui-card__title">
-						Vos paramètres
-					</h2>
-					<div className="grid gap-5">
-						<div className="ui-field">
-							<span className="ui-label" id="libelle-sexe">
-								Sexe
-							</span>
-							<div className="ui-tabs ui-tabs--block" role="group" aria-labelledby="libelle-sexe">
-								<button type="button" className="ui-tabs__trigger" aria-pressed={sex === "male"} onClick={() => setSex("male")}>
-									Homme
-								</button>
-								<button type="button" className="ui-tabs__trigger" aria-pressed={sex === "female"} onClick={() => setSex("female")}>
-									Femme
-								</button>
-							</div>
-						</div>
-
-						<ChampNombre id="weight-input" label="Poids (kg)" initial={75} min={WEIGHT_MIN} max={WEIGHT_MAX} strict messageErreur={poidsAttendu} onValeur={setWeight} />
-
-						<ChampNombre id="hours-input" label="Heures écoulées depuis la 1ʳᵉ boisson" initial={0} min={0} max={HOURS_MAX} onValeur={(n) => setHoursSinceStart(n ?? 0)} />
-
-						<div className="ui-field">
-							<h3 className="ui-label m-0">Préréglages rapides</h3>
-							<div className="flex flex-wrap gap-2">
-								{PRESETS.map((p) => (
-									<button key={p.label} type="button" className="ui-btn ui-btn--outline ui-btn--sm" onClick={() => addDrink(p.drink)}>
-										<Icon name={p.icon} />
-										{p.label}
-									</button>
-								))}
-							</div>
-						</div>
-					</div>
-				</section>
-
-				<section className="ui-card md:col-span-2" aria-labelledby="titre-consommations">
-					<div className="flex flex-wrap items-center justify-between gap-3">
-						<h2 id="titre-consommations" className="ui-card__title">
-							Vos consommations
+			<main>
+				<div className="mt-2 grid gap-6 md:grid-cols-3">
+					<section className="ui-card md:col-span-1" aria-labelledby="titre-parametres">
+						<h2 id="titre-parametres" className="ui-card__title">
+							Vos paramètres
 						</h2>
-						<button type="button" onClick={() => addDrink()} className="ui-btn">
-							<Icon name="plus" />
-							Ajouter une boisson
-						</button>
-					</div>
-
-					<ul className="m-0 grid list-none gap-3 p-0">
-						{drinks.map((d) => (
-							<li key={d.id} className="grid grid-cols-2 items-end gap-3 rounded-[var(--radius-lg)] border border-border p-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_auto]">
-								<div className="ui-field col-span-2 sm:col-span-1">
-									<label htmlFor={`label-${d.id}`} className="ui-label">
-										Nom
-									</label>
-									<input id={`label-${d.id}`} className="ui-input" type="text" value={d.label} onChange={(e) => updateDrink(d.id, { label: e.target.value })} />
-								</div>
-								<ChampNombre id={`vol-${d.id}`} label="Volume (cL)" initial={d.volumeMl / 10} min={0} max={VOLUME_MAX_CL} onValeur={(n) => updateDrink(d.id, { volumeMl: (n ?? 0) * 10 })} />
-								<ChampNombre id={`abv-${d.id}`} label={`Alcool (%${NBSP}vol)`} initial={d.abv} min={0} max={ABV_MAX} onValeur={(n) => updateDrink(d.id, { abv: n ?? 0 })} />
-								<div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end">
-									<span className="ui-note whitespace-nowrap">≈ {fmt(d.volumeMl * (d.abv / 100) * ETHANOL_DENSITY, 1)}{NBSP}g</span>
-									<button type="button" onClick={() => removeDrink(d.id)} aria-label={`Supprimer ${d.label}`} title="Supprimer" className="ui-btn ui-btn--destructive ui-btn--icon">
-										<Icon name="trash" />
+						<div className="grid gap-5">
+							<div className="ui-field">
+								<span className="ui-label" id="libelle-sexe">
+									Sexe
+								</span>
+								<div className="ui-tabs ui-tabs--block" role="group" aria-labelledby="libelle-sexe">
+									<button type="button" className="ui-tabs__trigger" aria-pressed={sex === "male"} onClick={() => setSex("male")}>
+										Homme
+									</button>
+									<button type="button" className="ui-tabs__trigger" aria-pressed={sex === "female"} onClick={() => setSex("female")}>
+										Femme
 									</button>
 								</div>
-							</li>
-						))}
-					</ul>
-					{drinks.length === 0 && <p className="ui-note">Aucune boisson. Ajoutez une consommation ou utilisez un préréglage.</p>}
-				</section>
-			</div>
+							</div>
 
-			<section className="mt-6 grid gap-6 md:grid-cols-3" aria-label="Résultats">
-				<Card title="Alcool pur total" value={`${fmt(gramsPureAlcohol, 1)}${NBSP}g`}>
-					Quantité d’alcool pur ingéré.
-				</Card>
+							<ChampNombre id="weight-input" label="Poids (kg)" initial={75} min={WEIGHT_MIN} max={WEIGHT_MAX} strict messageErreur={poidsAttendu} onValeur={setWeight} />
 
-				<Card
-					title="Taux estimé maintenant"
-					value={currentBAC === null ? SANS : `${fmt(currentBAC, 2)}${NBSP}g/L`}
-					badge={
-						currentBAC === null ? undefined : auDessus ? (
-							<span className="ui-badge ui-badge--destructive">{seuil} ou plus</span>
-						) : (
-							<span className="ui-badge ui-badge--secondary">Sous {seuil}</span>
-						)
-					}
-				>
-					{currentBAC === null ? (
-						poidsAttendu
-					) : (
-						<>
-							D’après la formule de{" "}
-							<a className="text-foreground underline underline-offset-4 hover:no-underline" href="https://fr.wikipedia.org/wiki/Alcool%C3%A9mie" target="_blank" rel="noopener noreferrer">
-								Widmark
-							</a>
-							, après {fmtHM(hoursSinceStart)}.
-						</>
-					)}
-				</Card>
+							<ChampNombre id="hours-input" label="Heures écoulées depuis la 1ʳᵉ boisson" initial={0} min={0} max={HOURS_MAX} onValeur={(n) => setHoursSinceStart(n ?? 0)} />
 
-				<Card title={`Temps pour descendre à ${seuil}`} value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToLegal))}>
-					À la vitesse d’élimination moyenne de {fmt(BETA, 2)}
-					{NBSP}g/L par heure.
-				</Card>
-			</section>
+							<div className="ui-field">
+								<h3 className="ui-label m-0">Préréglages rapides</h3>
+								<div className="flex flex-wrap gap-2">
+									{PRESETS.map((p) => (
+										<button key={p.label} type="button" className="ui-btn ui-btn--outline ui-btn--sm" onClick={() => addDrink(p.drink)}>
+											<Icon name={p.icon} />
+											{p.label}
+										</button>
+									))}
+								</div>
+							</div>
+						</div>
+					</section>
 
-			<section className="mt-6 grid gap-6 md:grid-cols-2" aria-label="Détail">
-				<Card title="Temps pour revenir à 0" value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToZero))}>
-					Estimation. Hydratation et repas peuvent influer.
-				</Card>
-				<div className="ui-card">
-					<h3 className="ui-card__title">Récapitulatif</h3>
-					<dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-						<dt className="text-muted-foreground">Sexe</dt>
-						<dd className="m-0 font-medium">
-							{sex === "male" ? "Homme" : "Femme"} (r{NBSP}={NBSP}
-							{fmt(r, 2)})
-						</dd>
-						<dt className="text-muted-foreground">Pic théorique</dt>
-						<dd className="m-0 font-medium">
-							{peakBAC === null ? SANS : `${fmt(peakBAC, 2)}${NBSP}g/L`}
-						</dd>
-						<dt className="text-muted-foreground">Seuil légal en France</dt>
-						<dd className="m-0 font-medium">{seuil}</dd>
-					</dl>
+					<section className="ui-card md:col-span-2" aria-labelledby="titre-consommations">
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							<h2 id="titre-consommations" className="ui-card__title">
+								Vos consommations
+							</h2>
+							<button type="button" onClick={() => addDrink()} className="ui-btn">
+								<Icon name="plus" />
+								Ajouter une boisson
+							</button>
+						</div>
+
+						<ul className="m-0 grid list-none gap-3 p-0">
+							{drinks.map((d) => (
+								<li key={d.id} className="grid grid-cols-2 items-end gap-3 rounded-[var(--radius-lg)] border border-border p-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_auto]">
+									<div className="ui-field col-span-2 sm:col-span-1">
+										<label htmlFor={`label-${d.id}`} className="ui-label">
+											Nom
+										</label>
+										<input id={`label-${d.id}`} className="ui-input" type="text" value={d.label} onChange={(e) => updateDrink(d.id, { label: e.target.value })} />
+									</div>
+									<ChampNombre id={`vol-${d.id}`} label="Volume (cL)" initial={d.volumeMl / 10} min={0} max={VOLUME_MAX_CL} onValeur={(n) => updateDrink(d.id, { volumeMl: (n ?? 0) * 10 })} />
+									<ChampNombre id={`abv-${d.id}`} label={`Alcool (%${NBSP}vol)`} initial={d.abv} min={0} max={ABV_MAX} onValeur={(n) => updateDrink(d.id, { abv: n ?? 0 })} />
+									<div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end">
+										<span className="ui-note whitespace-nowrap">≈ {fmt(d.volumeMl * (d.abv / 100) * ETHANOL_DENSITY, 1)}{NBSP}g</span>
+										<button type="button" onClick={() => removeDrink(d.id)} aria-label={`Supprimer ${d.label}`} title="Supprimer" className="ui-btn ui-btn--destructive ui-btn--icon">
+											<Icon name="trash" />
+										</button>
+									</div>
+								</li>
+							))}
+						</ul>
+						{drinks.length === 0 && <p className="ui-note">Aucune boisson. Ajoutez une consommation ou utilisez un préréglage.</p>}
+					</section>
 				</div>
-			</section>
+
+				<section className="mt-6 grid gap-6 md:grid-cols-3" aria-label="Résultats">
+					<Card title="Alcool pur total" value={`${fmt(gramsPureAlcohol, 1)}${NBSP}g`}>
+						Quantité d’alcool pur ingéré.
+					</Card>
+
+					<Card
+						title="Taux estimé maintenant"
+						value={currentBAC === null ? SANS : `${fmt(currentBAC, 2)}${NBSP}g/L`}
+						badge={
+							currentBAC === null ? undefined : auDessus ? (
+								<span className="ui-badge ui-badge--destructive">{seuil} ou plus</span>
+							) : (
+								<span className="ui-badge ui-badge--secondary">Sous {seuil}</span>
+							)
+						}
+					>
+						{currentBAC === null ? (
+							poidsAttendu
+						) : (
+							<>
+								D’après la formule de{" "}
+								<a className="text-foreground underline underline-offset-4 hover:no-underline" href="https://fr.wikipedia.org/wiki/Alcool%C3%A9mie" target="_blank" rel="noopener noreferrer">
+									Widmark
+								</a>
+								, après {fmtHM(hoursSinceStart)}.
+							</>
+						)}
+					</Card>
+
+					<Card title={`Temps pour descendre à ${seuil}`} value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToLegal))}>
+						À la vitesse d’élimination moyenne de {fmt(BETA, 2)}
+						{NBSP}g/L par heure.
+					</Card>
+				</section>
+
+				<section className="mt-6 grid gap-6 md:grid-cols-2" aria-label="Détail">
+					<Card title="Temps pour revenir à 0" value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToZero))}>
+						Estimation. Hydratation et repas peuvent influer.
+					</Card>
+					<div className="ui-card">
+						<h3 className="ui-card__title">Récapitulatif</h3>
+						<dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+							<dt className="text-muted-foreground">Sexe</dt>
+							<dd className="m-0 font-medium">
+								{sex === "male" ? "Homme" : "Femme"} (r{NBSP}={NBSP}
+								{fmt(r, 2)})
+							</dd>
+							<dt className="text-muted-foreground">Pic théorique</dt>
+							<dd className="m-0 font-medium">
+								{peakBAC === null ? SANS : `${fmt(peakBAC, 2)}${NBSP}g/L`}
+							</dd>
+							<dt className="text-muted-foreground">Seuil légal en France</dt>
+							<dd className="m-0 font-medium">{seuil}</dd>
+						</dl>
+					</div>
+				</section>
+			</main>
 
 			<footer className="mt-6 grid gap-4">
 				<div className="ui-alert ui-alert--destructive" role="note">
