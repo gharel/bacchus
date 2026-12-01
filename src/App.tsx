@@ -333,10 +333,10 @@ export default function AlcoholCalculator() {
 							</button>
 						</div>
 
-						<ul className="m-0 grid list-none gap-3 p-0">
+						<ul className="@container m-0 grid list-none gap-3 p-0">
 							{drinks.map((d) => (
-								<li key={d.id} className="grid grid-cols-2 items-end gap-3 rounded-[var(--radius-lg)] border border-border p-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_auto]">
-									<div className="ui-field col-span-2 sm:col-span-1">
+								<li key={d.id} className="grid grid-cols-2 items-end gap-3 rounded-[var(--radius-lg)] border border-border p-3 @xl:grid-cols-[minmax(0,1fr)_7rem_7rem_8.5rem]">
+									<div className="ui-field col-span-2 @xl:col-span-1">
 										<label htmlFor={`label-${d.id}`} className="ui-label">
 											Nom
 										</label>
@@ -344,7 +344,7 @@ export default function AlcoholCalculator() {
 									</div>
 									<ChampNombre id={`vol-${d.id}`} label="Volume (cL)" initial={d.volumeMl / 10} min={0} max={VOLUME_MAX_CL} onValeur={(n) => updateDrink(d.id, { volumeMl: (n ?? 0) * 10 })} />
 									<ChampNombre id={`abv-${d.id}`} label={`Alcool (%${NBSP}vol)`} initial={d.abv} min={0} max={ABV_MAX} onValeur={(n) => updateDrink(d.id, { abv: n ?? 0 })} />
-									<div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end">
+									<div className="col-span-2 flex items-center justify-between gap-3 @xl:col-span-1 @xl:justify-end">
 										<span className="ui-note whitespace-nowrap">≈ {fmt(d.volumeMl * (d.abv / 100) * ETHANOL_DENSITY, 1)}{NBSP}g</span>
 										<button type="button" onClick={() => removeDrink(d.id)} aria-label={`Supprimer ${d.label}`} title="Supprimer" className="ui-btn ui-btn--destructive ui-btn--icon">
 											<Icon name="trash" />
