@@ -170,11 +170,19 @@ export default function AlcoholCalculator() {
 		<div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
 			<header className="ui-appbar">
 				<h1 className="ui-appbar__brand">
-					<svg className="ui-appbar__icon" viewBox="0 0 32 32" aria-hidden="true">
-						<rect width="32" height="32" rx="8" fill="var(--primary)" />
-						<g transform="translate(6 6) scale(.833)" fill="none" stroke="var(--primary-foreground)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-							{PATHS.wine}
-						</g>
+					{/* Icône d'une seule couleur (perso/socle/icones/bacchus.svg) */}
+					<svg className="ui-appbar__icon" viewBox="0 0 64 64" aria-hidden="true">
+						<defs>
+							<clipPath id="c-verre">
+								<path d="M15 13H49L32 34Z" />
+							</clipPath>
+						</defs>
+						<rect width="64" height="64" rx="14" fill="var(--primary)" />
+						<path d="M15 13H49L32 34Z" fill="var(--primary-foreground)" />
+						<path d="M32 34V49M22 51H42" stroke="var(--primary-foreground)" strokeWidth="4" strokeLinecap="round" />
+						<path d="M32.4 24.3L46.4 6.4" stroke="var(--primary-foreground)" strokeWidth="1.4" strokeLinecap="round" />
+						<path d="M32.4 24.3L46.4 6.4" stroke="var(--primary)" strokeWidth="1.4" clipPath="url(#c-verre)" />
+						<ellipse cx="32.4" cy="24.3" rx="4.3" ry="2.8" transform="rotate(-52 32.4 24.3)" fill="var(--primary)" />
 					</svg>
 					Bacchus
 				</h1>
