@@ -323,7 +323,7 @@ export default function AlcoholCalculator() {
 					</section>
 
 					<section className="ui-card md:col-span-2" aria-labelledby="titre-consommations">
-						<div className="flex flex-wrap items-center justify-between gap-3">
+						<div className="flex flex-wrap items-start justify-between gap-3">
 							<h2 id="titre-consommations" className="ui-card__title">
 								Vos consommations
 							</h2>
