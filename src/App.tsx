@@ -216,10 +216,15 @@ export default function AlcoholCalculator() {
 		return Math.max(0, peakBAC - BETA * Math.max(0, hoursSinceStart));
 	}, [peakBAC, hoursSinceStart]);
 
+	// Le seuil se juge sur le taux arrondi tel qu'il est affiché (0,496 s'affiche « 0,50 ») :
+	// badge, texte et temps d'attente disent la même chose.
+	const auDessus = currentBAC !== null && Math.round(currentBAC * 100) / 100 >= LEGAL_LIMIT;
+
 	const hoursToLegal = useMemo(() => {
-		if (currentBAC === null || currentBAC <= LEGAL_LIMIT) return 0;
-		return (currentBAC - LEGAL_LIMIT) / BETA;
-	}, [currentBAC]);
+		if (currentBAC === null || !auDessus) return 0;
+		// Au moins une minute quand le taux affiché atteint le seuil
+		return Math.max(1 / 60, (currentBAC - LEGAL_LIMIT) / BETA);
+	}, [currentBAC, auDessus]);
 
 	const hoursToZero = useMemo(() => (currentBAC === null ? 0 : currentBAC / BETA), [currentBAC]);
 
@@ -360,8 +365,8 @@ export default function AlcoholCalculator() {
 					title="Taux estimé maintenant"
 					value={currentBAC === null ? SANS : `${fmt(currentBAC, 2)}${NBSP}g/L`}
 					badge={
-						currentBAC === null ? undefined : currentBAC >= LEGAL_LIMIT ? (
-							<span className="ui-badge ui-badge--destructive">Au-dessus de {seuil}</span>
+						currentBAC === null ? undefined : auDessus ? (
+							<span className="ui-badge ui-badge--destructive">{seuil} ou plus</span>
 						) : (
 							<span className="ui-badge ui-badge--secondary">Sous {seuil}</span>
 						)
