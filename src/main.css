@@ -1,1 +1,20 @@
 @import "tailwindcss";
+@import "./socle-shadcn.css" layer(components);
+
+/* Couleur de marque de Bacchus : bordeaux (socle commun des applis perso, perso/socle) */
+:root {
+	--marque: oklch(0.5 0.14 5);
+	--marque-sombre: oklch(0.8 0.11 5);
+}
+
+/* Utilitaires Tailwind branchés sur les jetons du socle, comme shadcn/ui */
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-border: var(--border);
+	--color-primary: var(--primary);
+	--color-destructive: var(--destructive);
+}
