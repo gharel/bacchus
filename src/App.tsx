@@ -395,6 +395,16 @@ export default function AlcoholCalculator() {
 					</Card>
 				</section>
 
+				{auDessus && (
+					<div className="ui-alert ui-alert--destructive mt-6" role="note">
+						<Icon name="alert" />
+						<p className="ui-alert__title">Ne conduisez pas{NBSP}: taux estimé de {seuil} ou plus.</p>
+						<p className="ui-alert__description text-muted-foreground">
+							Comptez au moins {fmtHM(hoursToLegal)} avant de repasser sous {seuil}, et vérifiez avec un éthylotest{NBSP}: ce calcul n’est qu’une estimation.
+						</p>
+					</div>
+				)}
+
 				<section className="mt-6 grid gap-6 md:grid-cols-2" aria-label="Détail">
 					<Card title="Temps pour revenir à 0" value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToZero))}>
 						Estimation. Hydratation et repas peuvent influer.
