@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { BETA, ETHANOL_DENSITY, LEGAL_LIMIT, R_FEMALE, R_MALE } from "./constants";
+import { BETA, ETHANOL_DENSITY, LEGAL_LIMIT, R_FEMALE, R_MALE, WEIGHT_MAX, WEIGHT_MIN } from "./constants";
 import type { Drink, Sex } from "./types";
 
 // Utilitaires
@@ -12,6 +12,80 @@ const fmtHM = (n: number) => {
 	return `${h}${NBSP}h${NBSP}${m.toString().padStart(2, "0")}`;
 };
 const uid = () => self.crypto.randomUUID();
+
+// Nombres saisis en texte : virgule ou point, espaces ignorés ; null si ce n'est pas un nombre.
+const lireNombre = (texte: string): number | null => {
+	const t = texte.replace(/\s/g, "").replace(",", ".");
+	if (!/^-?\d*\.?\d*$/.test(t) || !/\d/.test(t)) return null;
+	return Number(t);
+};
+const ecrireNombre = (n: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2, useGrouping: false }).format(n);
+
+// Champ numérique : la saisie reste en texte tant qu'on tape, et n'est remise au propre qu'en quittant le champ.
+// - strict : hors bornes ou vide, la valeur est refusée (null) et un message s'affiche en quittant le champ ;
+// - sinon : la valeur est ramenée dans les bornes (vide = minimum).
+function ChampNombre({
+	id,
+	label,
+	initial,
+	min,
+	max,
+	strict = false,
+	messageErreur,
+	onValeur,
+}: {
+	id: string;
+	label: React.ReactNode;
+	initial: number;
+	min: number;
+	max: number;
+	strict?: boolean;
+	messageErreur?: string;
+	onValeur: (n: number | null) => void;
+}) {
+	const [texte, setTexte] = useState(() => ecrireNombre(initial));
+	const [erreur, setErreur] = useState(false);
+	const interpreter = (t: string) => {
+		const n = lireNombre(t);
+		if (n === null) return strict ? null : min;
+		if (strict) return n >= min && n <= max ? n : null;
+		return Math.min(max, Math.max(min, n));
+	};
+	const idErreur = `${id}-erreur`;
+	return (
+		<div className="ui-field">
+			<label htmlFor={id} className="ui-label">
+				{label}
+			</label>
+			<input
+				id={id}
+				className="ui-input"
+				type="text"
+				inputMode="decimal"
+				autoComplete="off"
+				value={texte}
+				aria-invalid={erreur || undefined}
+				aria-describedby={erreur ? idErreur : undefined}
+				onChange={(e) => {
+					const n = interpreter(e.target.value);
+					setTexte(e.target.value);
+					onValeur(n);
+					if (n !== null) setErreur(false);
+				}}
+				onBlur={() => {
+					const n = interpreter(texte);
+					if (n === null) setErreur(true);
+					else setTexte(ecrireNombre(n));
+				}}
+			/>
+			{erreur && messageErreur && (
+				<p id={idErreur} className="ui-field__description text-destructive" role="alert">
+					{messageErreur}
+				</p>
+			)}
+		</div>
+	);
+}
 
 // Icônes Lucide (ISC), décoratives
 type IconName = "wine" | "beer" | "martini" | "glass" | "trash" | "plus" | "alert" | "contrast" | "sun" | "moon";
@@ -118,7 +192,7 @@ const PRESETS: { icon: IconName; label: string; drink: Partial<Drink> }[] = [
 export default function AlcoholCalculator() {
 	const [theme, changerTheme] = useTheme();
 	const [sex, setSex] = useState<Sex>("male");
-	const [weight, setWeight] = useState<number>(75); // kg
+	const [weight, setWeight] = useState<number | null>(75); // kg, null si hors bornes
 	const [hoursSinceStart, setHoursSinceStart] = useState<number>(0); // h depuis la première boisson
 	const [drinks, setDrinks] = useState<Drink[]>([{ id: uid(), label: "Bière 50 cL (5 %)", volumeMl: 500, abv: 5 }]);
 
@@ -130,22 +204,23 @@ export default function AlcoholCalculator() {
 	}, [drinks]);
 
 	const peakBAC = useMemo(() => {
-		// Approximation BAC (g/L) au pic: grammes / (poids* r)
-		if (!weight || weight <= 0) return 0;
+		// Approximation BAC (g/L) au pic: grammes / (poids* r). Sans poids valable, pas de taux.
+		if (weight === null) return null;
 		return gramsPureAlcohol / (weight * r);
 	}, [gramsPureAlcohol, r, weight]);
 
 	const currentBAC = useMemo(() => {
 		// Diminution linéaire avec le temps écoulé depuis le début de consommation
+		if (peakBAC === null) return null;
 		return Math.max(0, peakBAC - BETA * Math.max(0, hoursSinceStart));
 	}, [peakBAC, hoursSinceStart]);
 
 	const hoursToLegal = useMemo(() => {
-		if (currentBAC <= LEGAL_LIMIT) return 0;
+		if (currentBAC === null || currentBAC <= LEGAL_LIMIT) return 0;
 		return (currentBAC - LEGAL_LIMIT) / BETA;
 	}, [currentBAC]);
 
-	const hoursToZero = useMemo(() => currentBAC / BETA, [currentBAC]);
+	const hoursToZero = useMemo(() => (currentBAC === null ? 0 : currentBAC / BETA), [currentBAC]);
 
 	const addDrink = (preset?: Partial<Drink>) => {
 		const base: Drink = {
@@ -164,6 +239,8 @@ export default function AlcoholCalculator() {
 	const removeDrink = (id: string) => setDrinks((s) => s.filter((d) => d.id !== id));
 
 	const seuil = `${fmt(LEGAL_LIMIT, 1)}${NBSP}g/L`;
+	const poidsAttendu = `Indiquez un poids entre ${WEIGHT_MIN} et ${WEIGHT_MAX}${NBSP}kg.`;
+	const SANS = "—";
 	const etatTheme = theme ?? "systeme";
 
 	return (
@@ -220,12 +297,7 @@ export default function AlcoholCalculator() {
 							</div>
 						</div>
 
-						<div className="ui-field">
-							<label htmlFor="weight-input" className="ui-label">
-								Poids (kg)
-							</label>
-							<input id="weight-input" className="ui-input" type="number" inputMode="decimal" min={30} max={200} value={weight} onChange={(e) => setWeight(Math.max(1, e.target.valueAsNumber || 0))} />
-						</div>
+						<ChampNombre id="weight-input" label="Poids (kg)" initial={75} min={WEIGHT_MIN} max={WEIGHT_MAX} strict messageErreur={poidsAttendu} onValeur={setWeight} />
 
 						<div className="ui-field">
 							<label htmlFor="hours-input" className="ui-label">
@@ -300,26 +372,36 @@ export default function AlcoholCalculator() {
 
 				<Card
 					title="Taux estimé maintenant"
-					value={`${fmt(currentBAC, 2)}${NBSP}g/L`}
+					value={currentBAC === null ? SANS : `${fmt(currentBAC, 2)}${NBSP}g/L`}
 					badge={
-						currentBAC >= LEGAL_LIMIT ? <span className="ui-badge ui-badge--destructive">Au-dessus de {seuil}</span> : <span className="ui-badge ui-badge--secondary">Sous {seuil}</span>
+						currentBAC === null ? undefined : currentBAC >= LEGAL_LIMIT ? (
+							<span className="ui-badge ui-badge--destructive">Au-dessus de {seuil}</span>
+						) : (
+							<span className="ui-badge ui-badge--secondary">Sous {seuil}</span>
+						)
 					}
 				>
-					D’après la formule de{" "}
-					<a className="text-foreground underline underline-offset-4 hover:no-underline" href="https://fr.wikipedia.org/wiki/Alcool%C3%A9mie" target="_blank" rel="noopener noreferrer">
-						Widmark
-					</a>
-					, après {fmtHM(hoursSinceStart)}.
+					{currentBAC === null ? (
+						poidsAttendu
+					) : (
+						<>
+							D’après la formule de{" "}
+							<a className="text-foreground underline underline-offset-4 hover:no-underline" href="https://fr.wikipedia.org/wiki/Alcool%C3%A9mie" target="_blank" rel="noopener noreferrer">
+								Widmark
+							</a>
+							, après {fmtHM(hoursSinceStart)}.
+						</>
+					)}
 				</Card>
 
-				<Card title={`Temps pour descendre à ${seuil}`} value={fmtHM(Math.max(0, hoursToLegal))}>
+				<Card title={`Temps pour descendre à ${seuil}`} value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToLegal))}>
 					À la vitesse d’élimination moyenne de {fmt(BETA, 2)}
 					{NBSP}g/L par heure.
 				</Card>
 			</section>
 
 			<section className="mt-6 grid gap-6 md:grid-cols-2" aria-label="Détail">
-				<Card title="Temps pour revenir à 0" value={fmtHM(Math.max(0, hoursToZero))}>
+				<Card title="Temps pour revenir à 0" value={currentBAC === null ? SANS : fmtHM(Math.max(0, hoursToZero))}>
 					Estimation. Hydratation et repas peuvent influer.
 				</Card>
 				<div className="ui-card">
@@ -332,8 +414,7 @@ export default function AlcoholCalculator() {
 						</dd>
 						<dt className="text-muted-foreground">Pic théorique</dt>
 						<dd className="m-0 font-medium">
-							{fmt(peakBAC, 2)}
-							{NBSP}g/L
+							{peakBAC === null ? SANS : `${fmt(peakBAC, 2)}${NBSP}g/L`}
 						</dd>
 						<dt className="text-muted-foreground">Seuil légal en France</dt>
 						<dd className="m-0 font-medium">{seuil}</dd>
