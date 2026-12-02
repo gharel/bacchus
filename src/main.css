@@ -152,7 +152,21 @@
 		gap: 8px;
 	}
 	.boisson__heure .ui-input {
+		flex: 0 1 7.5rem;
 		width: 7.5rem;
+	}
+	/* Écran très étroit (iPhone mini en « Zoom de l'affichage », 320 px) : sans l'icône, l'heure prend toute la largeur */
+	@container (max-width: 17rem) {
+		.boisson {
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-areas:
+				"nom quantite"
+				"heure actions"
+				"edition edition";
+		}
+		.boisson__icone {
+			display: none;
+		}
 	}
 	.boisson__quantite {
 		grid-area: quantite;

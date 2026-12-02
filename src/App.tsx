@@ -234,8 +234,8 @@ export default function App() {
 				<p className="ui-note mb-4">Estimez votre taux d’alcoolémie et l’heure à laquelle il repasse sous le seuil légal.</p>
 			</header>
 
-			<main className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
-				<div className="grid gap-6">
+			<main className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+				<div className="grid grid-cols-[minmax(0,1fr)] gap-6">
 					<section className="ui-card" aria-labelledby="titre-parametres">
 						<h2 id="titre-parametres" className="ui-card__title">
 							Vos paramètres
@@ -324,7 +324,7 @@ export default function App() {
 					</section>
 				</div>
 
-				<div className="grid gap-6 lg:sticky lg:top-4">
+				<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:sticky lg:top-4">
 					<Resultats estimation={estimation} boissons={boissons} profil={profil} grammesTotal={grammes} titreRef={refTitreTaux} onCompleter={completer} />
 				</div>
 			</main>
