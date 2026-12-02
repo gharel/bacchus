@@ -330,7 +330,13 @@ export default function App() {
 			</main>
 
 			<footer className="mt-6 grid gap-1">
-				<p className="ui-note">Outil informatif{NBSP}: l’absorption, le métabolisme et les médicaments font varier le taux réel.</p>
+				<p className="ui-note flex items-start gap-1.5 text-destructive">
+					<Icon name="alert" className="mt-0.5 shrink-0" />
+					<span>
+						Outil informatif{NBSP}: <strong>si vous buvez, ne conduisez pas{NBSP}!</strong>
+					</span>
+				</p>
+				<p className="ui-note">L’absorption, le métabolisme et les médicaments font varier le taux réel.</p>
 				<p className="ui-note">
 					Besoin d’en parler{NBSP}: Alcool Info Service, <a href="tel:+33980980930">0{NBSP}980{NBSP}980{NBSP}930</a>, appel anonyme et non surtaxé.
 				</p>
