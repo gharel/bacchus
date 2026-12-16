@@ -42,5 +42,6 @@ function serviceWorker(): Plugin {
 export default defineConfig({
 	plugins: [react(), tailwindcss(), serviceWorker()],
 	base: "/bacchus/",
+	define: { __APP_VERSION__: JSON.stringify((JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version) },
 	test: { include: ["src/**/*.test.ts"] },
 });

@@ -12,6 +12,7 @@ export function RechercheMaj() {
 				{prete ? 'Mettre à jour' : 'Rechercher une mise à jour'}
 			</button>
 			<p className="ui-note" role="status">{TEXTES_MAJ[etat]}</p>
+			<p className="ui-note">Version {__APP_VERSION__}</p>
 		</div>
 	);
 }
