@@ -35,7 +35,7 @@ Socle commun des applis perso (décidé le 1er décembre 2026) : `src/socle-shad
 - Courbe du taux (bande entre élimination rapide et lente), parcourable au pointeur ou au clavier (flèches), avec ses valeurs heure par heure.
 - Une suppression se rétablit pendant 10 secondes ; « Effacer la soirée » aussi.
 - Rien n’est enregistré, sauf si l’on coche « Garder sur cet appareil » : profil et boissons restent alors dans le navigateur (clé `bacchus:soiree`), et les boissons s’effacent 24 h après la dernière.
-- Hors ligne : `src/sw.js`, complété à la construction par `vite.config.ts` avec la liste des fichiers (polices latines seulement). Icônes installables dans `public/icones/`, tirées de `perso/socle/icones/bacchus.svg`.
+- Hors ligne : `src/sw.js`, complété à la construction par `vite.config.ts` avec la liste des fichiers (polices latines seulement). Une nouvelle version attend l’accord de l’utilisateur : bandeau « Mettre à jour » et bouton « Rechercher une mise à jour » en bas de page (`src/maj.ts`, copie de `perso/socle/maj.ts`). Icônes installables dans `public/icones/`, tirées de `perso/socle/icones/bacchus.svg`.
 
 ## Commandes
 

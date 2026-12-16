@@ -5,12 +5,13 @@ const FICHIERS = __FICHIERS__;
 const CACHE = `bacchus-${VERSION}`;
 
 self.addEventListener("install", (e) => {
-	e.waitUntil(
-		caches
-			.open(CACHE)
-			.then((c) => c.addAll(FICHIERS))
-			.then(() => self.skipWaiting()),
-	);
+	// La nouvelle version attend l'accord de l'utilisateur (src/maj.ts) : un rechargement effacerait une soirée non gardée.
+	// « no-cache » : une copie gardée par le navigateur (10 min sur GitHub Pages) ne doit pas entrer dans la nouvelle version.
+	e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: "no-cache" })))));
+});
+
+self.addEventListener("message", (e) => {
+	if (e.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {

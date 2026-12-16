@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import './main.css'
 import App from './App.tsx'
+import { demarrerMaj } from './maj'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -11,10 +12,4 @@ createRoot(document.getElementById('root')!).render(
 )
 
 // Hors ligne : le service worker garde l'appli (seulement dans la version construite)
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
-      // Sans service worker, l'appli marche en ligne comme avant.
-    })
-  })
-}
+if (import.meta.env.PROD) demarrerMaj({ url: `${import.meta.env.BASE_URL}sw.js` })

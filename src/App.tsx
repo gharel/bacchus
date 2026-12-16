@@ -9,6 +9,7 @@ import { AUTRE, CLE_MEMOIRE, PRESETS, ajouterBoisson, ecrireMemoire, lireMemoire
 import type { Drink, Profile } from "./types";
 import { ChampNombre } from "./composants/ChampNombre";
 import { LigneBoisson } from "./composants/LigneBoisson";
+import { BandeauMaj, RechercheMaj } from "./composants/MiseAJour";
 import { Resultats } from "./composants/Resultats";
 
 const NOMS_THEME = {
@@ -234,6 +235,8 @@ export default function App() {
 				<p className="ui-note mb-4">Estimez votre taux d’alcoolémie et l’heure à laquelle il repasse sous le seuil légal.</p>
 			</header>
 
+			<BandeauMaj soireePerdue={!garder && boissons.length > 0} />
+
 			<main className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
 				<div className="grid grid-cols-[minmax(0,1fr)] gap-6">
 					<section className="ui-card" aria-labelledby="titre-parametres">
@@ -341,6 +344,7 @@ export default function App() {
 					Besoin d’en parler{NBSP}: Alcool Info Service, <a href="tel:+33980980930">0{NBSP}980{NBSP}980{NBSP}930</a>, appel anonyme et non surtaxé.
 				</p>
 				<p className="ui-note">{garder ? "Vos données restent sur cet appareil." : `Calcul fait sur cet appareil${NBSP}: rien n’est enregistré.`}</p>
+				<RechercheMaj />
 			</footer>
 
 			{barre && (
